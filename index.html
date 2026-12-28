@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Jungle Survival</title>
+<link rel="stylesheet" href="style.css?v=volume18">
+<script type="importmap">
+{
+  "imports": {
+    "./js/main.js": "./js/main.js?v=volume18",
+    "./js/arena.js": "./js/arena.js?v=cover15",
+    "./js/tower.js": "./js/tower.js?v=braces5",
+    "./js/player.js": "./js/player.js?v=cover4",
+    "./js/ui.js": "./js/ui.js?v=volume18",
+    "./js/robot.js": "./js/robot.js?v=cover4",
+    "./js/robotArmor.js": "./js/robotArmor.js?v=tv12",
+    "./js/robotParts.js": "./js/robotParts.js?v=siege1",
+    "./js/audio.js": "./js/audio.js?v=volume18",
+    "./js/weapons.js": "./js/weapons.js?v=cover4",
+    "./js/weaponModels.js": "./js/weaponModels.js?v=edge4",
+    "./js/katana.js": "./js/katana.js?v=edge4",
+    "./js/loot.js": "./js/loot.js?v=jungle7",
+    "./js/basePatrol.js": "./js/basePatrol.js?v=cover14",
+    "./js/enemyCover.js": "./js/enemyCover.js?v=cover15",
+    "./js/battle.js": "./js/battle.js?v=tower16",
+    "./js/battleUI.js": "./js/battleUI.js?v=tower16",
+    "./js/combatModels.js": "./js/combatModels.js?v=cover4",
+    "./js/sentry.js": "./js/sentry.js?v=siege1",
+    "./js/variants.js": "./js/variants.js?v=siege1",
+    "./js/squad.js": "./js/squad.js?v=balance17",
+    "./js/waves.js": "./js/waves.js?v=balance17",
+    "./js/navigation.js": "./js/navigation.js?v=cover14",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas aria-label="База в джунглях" id="view"></canvas>
+
+<div id="menu">
+  <!-- Brand -->
+  <div class="brand">
+    <svg id="shield" viewBox="0 0 100 100" aria-hidden="true">
+      <path fill="currentColor" fill-rule="evenodd" d="M50 1L94 18V59L50 99 6 59V18ZM50 10L14 24V55L50 88 86 55V24Z"/>
+      <path fill="currentColor" d="M20 50L50 22 80 50V61L50 35 20 61ZM30 65L50 47 70 65 50 80Z"/>
+    </svg>
+    <span class="wordmark">СЕКТОР 07</span>
+  </div>
+
+  <!-- Full‑screen toggle -->
+  <button id="fullscreen" title="Переключить полноэкранный режим">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"
+            fill="none" stroke="white" stroke-width="2"/>
+    </svg>
+  </button>
+
+  <!-- Main title & play button -->
+  <section id="main">
+    <h1 aria-label="Jungle Survival">
+      <svg id="title" viewBox="0 0 490 201" aria-hidden="true"></svg>
+    </h1>
+
+    <section id="results" hidden>
+      <h2>Вышка разрушена</h2>
+      <div>Волна <b id="endWave"></b> · Счёт <b id="endScore"></b> · Рекорд <b id="best"></b></div>
+    </section>
+    <p id="menuRecord">Рекорд <strong id="menuBest">0</strong></p>
+    <button id="play" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 1V23L22 12Z" fill="black"/>
+      </svg>
+      <span id="label">Загрузка</span>
+      <span class="bars"></span>
+    </button>
+
+    <button id="exit" hidden>В меню</button>
+    <div id="audioSettings">
+      <label for="volume">Громкость</label>
+      <input id="volume" type="range" min="0" max="100" step="1" value="100">
+      <output id="volumeValue" for="volume" aria-live="polite">100%</output>
+    </div>
+    <div id="status"></div>
+    <section id="controls">
+      <h2>Управление</h2>
+      <div class="cols">
+        <div class="row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Движение</span></div>
+        <div class="row"><svg viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="1" width="16" height="24" rx="8"/><path d="M10 5V11"/></svg><span>Обзор</span></div>
+        <div class="row"><kbd>Shift</kbd><span>Бег</span></div>
+        <div class="row"><kbd>Пробел</kbd><span>Прыжок</span></div>
+        <div class="row"><kbd>Ctrl</kbd><span>Присесть</span></div>
+        <div class="row"><kbd>Shift</kbd>+<kbd>Ctrl</kbd><span>Подкат</span></div>
+        <div class="row"><kbd>Esc</kbd><span>Пауза</span></div>
+        <div class="row"><kbd>1</kbd><kbd>2</kbd><span>Автомат / катана</span></div>
+        <div class="row"><kbd>ЛКМ</kbd><span>Атака</span></div>
+        <div class="row"><kbd>R</kbd><span>Перезарядка</span></div>
+          <div class="row"><kbd>F</kbd><span>База / лестница</span></div>
+          <div class="row"><kbd>Q</kbd><kbd>E</kbd><span>Выглянуть влево / вправо</span></div>
+        <div class="row"><kbd>G</kbd><span>Установить пулемёт</span></div>
+          <div class="row"><kbd>Enter</kbd><span>Пропустить перерыв</span></div>
+        <div class="row"><kbd>T</kbd><span>Смена времени</span></div>
+      </div>
+    </section>
+  </section>
+
+</div>
+
+  <!-- Clock / day-night toggle -->
+  <button id="clock" title="Плавно сменить время суток (T)">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path class="moon" d="M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z"/>
+        <g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></g>
+      </g>
+    </svg>
+    <span id="time"></span>
+    <span class="sep"></span>
+    <span id="phase">День</span>
+  </button>
+
+<dialog id="station" aria-labelledby="stationName">
+  <header><h2 id="stationName"></h2><button type="button" aria-label="Закрыть">×</button></header>
+  <div class="balance"><span id="wallet"></span><span id="deadline"></span></div>
+  <div id="offers"></div>
+  <footer>Между волнами · F — закрыть</footer>
+</dialog>
+<!-- HUD (hidden until needed) -->
+<div id="hud" hidden>
+  <div id="damage"></div>
+  <div id="vitals" class="panel">
+    <strong>✚ <span id="hp"></span></strong>
+    <div id="life"><div></div></div>
+  </div>
+  <div id="towerPanel" class="panel"><span id="towerLabel"></span><div id="structure"><div></div></div></div>
+  <div id="bossPanel" class="panel" hidden></div>
+  <div id="respawn" hidden><div>Восстановление робота</div><strong id="returnIn"></strong><small>Пока вышка цела, вы возвращаетесь в бой</small></div>
+  <div id="wavePanel" class="panel"><strong id="wave"></strong><small id="count"></small></div>
+  <div id="funds" class="panel"><strong id="score"></strong><small id="loot"></small></div>
+  <div id="assets" class="panel" hidden></div>
+  <div id="buildHint" class="panel" hidden></div>
+  <output id="ammo"></output>
+  <div class="reticle"></div>
+  <div id="hint" hidden>Удерживайте ЛКМ для обзора.</div>
+</div>
+
+<section id="desktopOnly" hidden role="status">
+  <h1>Для игры нужны мышь и клавиатура</h1>
+  <p>Открой игру на компьютере.</p>
+</section>
+<script type="module">
+import('./js/device.js').then(({needsDesktopInput}) => {
+  const blocked=needsDesktopInput({userAgent:navigator.userAgent,mobile:navigator.userAgentData?.mobile,
+    touchPoints:navigator.maxTouchPoints,coarse:matchMedia('(pointer:coarse)').matches,fine:matchMedia('(any-pointer:fine)').matches});
+  if(blocked){
+    for(const id of ['menu','view','hud','clock'])document.getElementById(id).hidden=true;
+    document.getElementById('desktopOnly').hidden=false;
+    document.body.dataset.mode='unsupported';
+    return;
+  }
+  return import('./js/title.js').then(() => import('./js/main.js'));
+})
+  .catch(err => {
+    const status = document.getElementById('status');
+    console.error(err);
+    status.textContent = location.protocol === 'file:' ? 'Запустите start.cmd и откройте адрес из окна сервера.' : 'Ошибка загрузки. Проверьте подключение к CDN и поддержку WebGL 2.';
+  });
+</script>
+</body>
+</html>
+
+
+
+
+
+
